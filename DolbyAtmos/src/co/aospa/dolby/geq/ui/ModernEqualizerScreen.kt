@@ -20,12 +20,9 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -557,6 +554,9 @@ private fun ModernEqualizerContent(
     val isActive = canEdit && !isFlatPreset
     var searchQuery by remember { mutableStateOf("") }
     var presetFilter by remember { mutableStateOf(PresetFilter.ALL) }
+    var selectedBandIndex by remember(bandMode, bandGains.size) { mutableIntStateOf(0) }
+    val bandIndex =
+        if (bandGains.isEmpty()) 0 else selectedBandIndex.coerceIn(0, bandGains.lastIndex)
     val filteredPresets =
         remember(presets, searchQuery, presetFilter) {
             presets.filter { item ->
@@ -656,9 +656,19 @@ private fun ModernEqualizerContent(
 
         BandModeSelector(currentMode = bandMode, onModeChange = onBandModeChange, enabled = enabled)
 
+        if (canEdit && bandGains.isNotEmpty()) {
+            BandDockToolbar(
+                band = bandGains[bandIndex],
+                bandIndex = bandIndex,
+                bandCount = bandGains.size,
+                onBandSelected = { selectedBandIndex = it },
+                onGainChange = { newGain -> onBandGainChange(bandIndex, newGain) },
+            )
+        }
+
         BandTunerCard(
             bandGains = bandGains,
-            bandMode = bandMode,
+            selectedIndex = bandIndex,
             onGainChange = onBandGainChange,
             enabled = canEdit,
         )
@@ -1124,9 +1134,154 @@ private fun SlidersViewContent(
 }
 
 @Composable
+private fun BandDockToolbar(
+    band: BandGain,
+    bandIndex: Int,
+    bandCount: Int,
+    onBandSelected: (Int) -> Unit,
+    onGainChange: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptic = rememberHapticFeedback()
+    val colors = MaterialTheme.colorScheme
+    val gain = band.gain
+    val previousEnabled = bandIndex > 0
+    val resetEnabled = gain != 0
+    val nextEnabled = bandIndex < bandCount - 1
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.extraLarge,
+        color = colors.surfaceContainerHigh,
+        tonalElevation = 3.dp,
+        shadowElevation = 4.dp,
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = colors.primaryContainer,
+                contentColor = colors.onPrimaryContainer,
+                modifier = Modifier.size(40.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        imageVector = Icons.Rounded.GraphicEq,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = formatFrequency(band.frequency),
+                    style = MaterialTheme.typography.titleMediumEmphasized,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text =
+                        stringResource(
+                            R.string.band_dock_summary,
+                            bandIndex + 1,
+                            bandCount,
+                            formatGain(gain / 10f),
+                        ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
+            ) {
+                BandDockActionButton(
+                    icon = Icons.Rounded.ChevronLeft,
+                    contentDescription = stringResource(R.string.band_dock_previous),
+                    enabled = previousEnabled,
+                    shape =
+                        RoundedCornerShape(
+                            topStart = 22.dp,
+                            bottomStart = 22.dp,
+                            topEnd = 8.dp,
+                            bottomEnd = 8.dp,
+                        ),
+                    onClick = {
+                        haptic.tick()
+                        onBandSelected(bandIndex - 1)
+                    },
+                )
+                BandDockActionButton(
+                    icon = Icons.Rounded.RestartAlt,
+                    contentDescription = stringResource(R.string.band_dock_reset),
+                    enabled = resetEnabled,
+                    shape = RoundedCornerShape(8.dp),
+                    onClick = {
+                        haptic.tick()
+                        onGainChange(0)
+                    },
+                )
+                BandDockActionButton(
+                    icon = Icons.Rounded.ChevronRight,
+                    contentDescription = stringResource(R.string.band_dock_next),
+                    enabled = nextEnabled,
+                    shape =
+                        RoundedCornerShape(
+                            topStart = 8.dp,
+                            bottomStart = 8.dp,
+                            topEnd = 22.dp,
+                            bottomEnd = 22.dp,
+                        ),
+                    onClick = {
+                        haptic.tick()
+                        onBandSelected(bandIndex + 1)
+                    },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BandDockActionButton(
+    icon: ImageVector,
+    contentDescription: String,
+    enabled: Boolean,
+    shape: RoundedCornerShape,
+    onClick: () -> Unit,
+) {
+    val colors = MaterialTheme.colorScheme
+    val interactionSource = remember { MutableInteractionSource() }
+    Surface(
+        onClick = onClick,
+        enabled = enabled,
+        modifier =
+            Modifier.size(width = 44.dp, height = 44.dp)
+                .expressivePress(interactionSource, enabled = enabled, scaleDown = 0.9f),
+        shape = shape,
+        color = if (enabled) colors.secondaryContainer else colors.surfaceContainerHighest,
+        contentColor =
+            if (enabled) colors.onSecondaryContainer else colors.outline.copy(alpha = 0.6f),
+        interactionSource = interactionSource,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = icon,
+                contentDescription = contentDescription,
+                modifier = Modifier.size(20.dp),
+            )
+        }
+    }
+}
+
+@Composable
 private fun BandTunerCard(
     bandGains: List<BandGain>,
-    bandMode: BandMode,
+    selectedIndex: Int,
     onGainChange: (Int, Int) -> Unit,
     enabled: Boolean,
     modifier: Modifier = Modifier,
@@ -1135,7 +1290,6 @@ private fun BandTunerCard(
 
     val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
-    var selectedIndex by remember(bandMode, bandGains.size) { mutableIntStateOf(0) }
     val index = selectedIndex.coerceIn(0, bandGains.lastIndex)
     val band = bandGains[index]
 
@@ -1150,80 +1304,6 @@ private fun BandTunerCard(
         modifier = modifier,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    BandStepButton(
-                        icon = Icons.Rounded.ChevronLeft,
-                        contentDescription = stringResource(R.string.band_tuner_previous),
-                        enabled = enabled && index > 0,
-                        onClick = { selectedIndex = index - 1 },
-                    )
-
-                    val tunerMotionScheme = MaterialTheme.motionScheme
-                    AnimatedContent(
-                        targetState = index,
-                        transitionSpec = {
-                            val direction = if (targetState > initialState) 1 else -1
-                            (slideInHorizontally(tunerMotionScheme.fastSpatialSpec()) {
-                                    direction * it / 3
-                                } + fadeIn(tunerMotionScheme.fastEffectsSpec()))
-                                .togetherWith(
-                                    slideOutHorizontally(tunerMotionScheme.fastSpatialSpec()) {
-                                        -direction * it / 3
-                                    } + fadeOut(tunerMotionScheme.fastEffectsSpec())
-                                )
-                        },
-                        label = "band_tuner_step",
-                        modifier = Modifier.weight(1f),
-                    ) { targetIndex ->
-                        val targetBand = bandGains.getOrElse(targetIndex) { band }
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text =
-                                    stringResource(
-                                        R.string.band_tuner_label,
-                                        targetIndex + 1,
-                                        formatFrequency(targetBand.frequency),
-                                    ),
-                                style = MaterialTheme.typography.titleMediumEmphasized,
-                                color =
-                                    if (enabled) {
-                                        MaterialTheme.colorScheme.onSurface
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                                textAlign = TextAlign.Center,
-                            )
-                            Text(
-                                text =
-                                    stringResource(
-                                        R.string.band_tuner_position,
-                                        targetIndex + 1,
-                                        bandGains.size,
-                                    ),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-
-                    BandStepButton(
-                        icon = Icons.Rounded.ChevronRight,
-                        contentDescription = stringResource(R.string.band_tuner_next),
-                        enabled = enabled && index < bandGains.lastIndex,
-                        onClick = { selectedIndex = index + 1 },
-                    )
-                }
-            }
-
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -1348,51 +1428,6 @@ private fun BandTunerCard(
                     modifier = Modifier.weight(1f),
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun BandStepButton(
-    icon: ImageVector,
-    contentDescription: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-) {
-    val haptic = rememberHapticFeedback()
-    val scope = rememberCoroutineScope()
-    val interactionSource = remember { MutableInteractionSource() }
-
-    Surface(
-        modifier =
-            Modifier.size(width = 48.dp, height = 42.dp)
-                .expressivePress(interactionSource, enabled = enabled, scaleDown = 0.9f)
-                .clickable(enabled = enabled, role = Role.Button) {
-                    scope.launch {
-                        haptic.performHaptic(HapticFeedbackHelper.HapticIntensity.CLICK)
-                    }
-                    onClick()
-                },
-        shape = CircleShape,
-        color =
-            if (enabled) {
-                MaterialTheme.colorScheme.secondaryContainer
-            } else {
-                MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f)
-            },
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = contentDescription,
-                modifier = Modifier.size(22.dp),
-                tint =
-                    if (enabled) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.outline.copy(alpha = 0.6f)
-                    },
-            )
         }
     }
 }
