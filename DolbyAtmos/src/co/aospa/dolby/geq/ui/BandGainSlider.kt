@@ -6,7 +6,6 @@
 
 package co.aospa.dolby.geq.ui
 
-import android.view.HapticFeedbackConstants
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Box
@@ -31,7 +30,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
@@ -60,7 +58,7 @@ fun VerticalBand(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val view = LocalView.current
+    val haptic = rememberHapticFeedback()
     var heightPx by remember { mutableFloatStateOf(1f) }
     val preview by rememberUpdatedState(onPreview)
     val commit by rememberUpdatedState(onCommit)
@@ -92,7 +90,7 @@ fun VerticalBand(
                             )
                         setProgress { target ->
                             val value = target.roundToInt().coerceIn(-100, 100)
-                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            haptic.tick()
                             commit(value)
                             true
                         }
@@ -107,7 +105,7 @@ fun VerticalBand(
                             onDragStart = { offset ->
                                 last = valueFor(offset.y)
                                 lastTick = last
-                                view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                haptic.tick()
                                 preview(last)
                             },
                             onDrag = { change, _ ->
@@ -115,7 +113,7 @@ fun VerticalBand(
                                 // One tick per whole dB-ish step, not per touch sample.
                                 if (last != lastTick) {
                                     lastTick = last
-                                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                                    haptic.tick()
                                 }
                                 preview(last)
                                 change.consume()

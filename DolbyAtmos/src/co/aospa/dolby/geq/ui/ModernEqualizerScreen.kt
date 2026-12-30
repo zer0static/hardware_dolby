@@ -74,6 +74,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
+import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -82,7 +83,6 @@ import androidx.compose.material3.FloatingActionButtonMenu
 import androidx.compose.material3.FloatingActionButtonMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -205,7 +205,7 @@ fun ModernEqualizerScreen(
                 actions = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         AnimatedVisibility(visible = reloading) {
-                            LoadingIndicator(
+                            CircularWavyProgressIndicator(
                                 modifier = Modifier.padding(end = 8.dp).size(24.dp),
                             )
                         }

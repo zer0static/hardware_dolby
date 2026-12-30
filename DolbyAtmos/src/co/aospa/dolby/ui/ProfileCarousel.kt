@@ -6,7 +6,6 @@
 
 package co.aospa.dolby.ui
 
-import android.view.HapticFeedbackConstants
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -57,7 +56,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -68,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import co.aospa.dolby.R
+import co.aospa.dolby.geq.ui.rememberHapticFeedback
 import kotlin.math.absoluteValue
 import kotlinx.coroutines.launch
 
@@ -110,7 +109,7 @@ fun ProfileCarousel(
     val colors = MaterialTheme.colorScheme
     val labels = stringArrayResource(id = R.array.dolby_profile_entries)
     val values = stringArrayResource(id = R.array.dolby_profile_values)
-    val view = LocalView.current
+    val haptic = rememberHapticFeedback()
     val scope = rememberCoroutineScope()
 
     val initialPage = values.indexOfFirst { it.toInt() == currentProfile }.coerceAtLeast(0)
@@ -122,7 +121,7 @@ fun ProfileCarousel(
         if (page == lastPage) return@LaunchedEffect
         lastPage = page
         if (!enabled) return@LaunchedEffect
-        view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+        haptic.tick()
         onProfileChange(values[page].toInt())
     }
 
@@ -171,7 +170,7 @@ fun ProfileCarousel(
                     enabled = enabled,
                     onClick = {
                         if (enabled) {
-                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            haptic.tick()
                             scope.launch { pagerState.animateScrollToPage(page) }
                         }
                     },

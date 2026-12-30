@@ -11,7 +11,6 @@
 
 package co.aospa.dolby.ui
 
-import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -51,13 +50,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import co.aospa.dolby.R
+import co.aospa.dolby.geq.ui.rememberHapticFeedback
 import kotlin.math.roundToInt
 
 /**
@@ -400,7 +399,7 @@ private fun AdvancedSliderRow(
     subtitle: String? = null,
 ) {
     val colors = MaterialTheme.colorScheme
-    val view = LocalView.current
+    val haptic = rememberHapticFeedback()
     val current = value.coerceIn(valueRange.first, valueRange.last)
     var sliderValue by remember(current) { mutableStateOf(current.toFloat()) }
     var lastTick by remember(current) { mutableStateOf(current) }
@@ -439,11 +438,11 @@ private fun AdvancedSliderRow(
                 val tick = it.roundToInt()
                 if (tick != lastTick) {
                     lastTick = tick
-                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    haptic.tick()
                 }
             },
             onValueChangeFinished = {
-                view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                haptic.click()
                 onValueChange(sliderValue.roundToInt())
             },
             valueRange = valueRange.first.toFloat()..valueRange.last.toFloat(),

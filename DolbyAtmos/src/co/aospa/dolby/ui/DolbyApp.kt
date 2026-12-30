@@ -10,7 +10,6 @@ package co.aospa.dolby.ui
 
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import android.content.Intent
-import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -73,7 +72,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -85,6 +83,7 @@ import androidx.compose.ui.unit.dp
 import co.aospa.dolby.R
 import co.aospa.dolby.geq.ui.EqualizerTab
 import co.aospa.dolby.geq.ui.EqualizerViewModel
+import co.aospa.dolby.geq.ui.rememberHapticFeedback
 import kotlinx.coroutines.launch
 
 enum class DolbyTab {
@@ -274,7 +273,7 @@ private fun FloatingNavBar(
     onSelect: (DolbyTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val view = LocalView.current
+    val haptic = rememberHapticFeedback()
     HorizontalFloatingToolbar(
         expanded = expanded,
         modifier =
@@ -295,7 +294,7 @@ private fun FloatingNavBar(
                 filledIconRes = R.drawable.ic_home_filled,
                 selected = selected == DolbyTab.Home,
                 onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    haptic.tick()
                     onSelect(DolbyTab.Home)
                 },
             )
@@ -306,7 +305,7 @@ private fun FloatingNavBar(
                 filledIconRes = R.drawable.ic_equalizer_filled,
                 selected = selected == DolbyTab.Equalizer,
                 onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    haptic.tick()
                     onSelect(DolbyTab.Equalizer)
                 },
             )
@@ -317,7 +316,7 @@ private fun FloatingNavBar(
                 filledIconRes = R.drawable.ic_advanced,
                 selected = selected == DolbyTab.Advanced,
                 onClick = {
-                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    haptic.tick()
                     onSelect(DolbyTab.Advanced)
                 },
             )
@@ -533,13 +532,13 @@ private fun WideNavItem(
     selected: Boolean,
     onSelect: (DolbyTab) -> Unit,
 ) {
-    val view = LocalView.current
+    val haptic = rememberHapticFeedback()
     val label = stringResource(id = labelRes)
 
     WideNavigationRailItem(
         selected = selected,
         onClick = {
-            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+            haptic.tick()
             onSelect(tab)
         },
         icon = {

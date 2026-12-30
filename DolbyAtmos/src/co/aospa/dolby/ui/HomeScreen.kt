@@ -11,7 +11,6 @@
 
 package co.aospa.dolby.ui
 
-import android.view.HapticFeedbackConstants
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -91,7 +90,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
@@ -101,6 +99,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import co.aospa.dolby.R
+import co.aospa.dolby.geq.ui.rememberHapticFeedback
 import kotlin.math.roundToInt
 
 private data class IeqOption(
@@ -442,7 +441,7 @@ private fun SoundCard(
 @Composable
 private fun IeqGroup(state: DolbyUiState, label: String, onIeq: (Int) -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val view = LocalView.current
+    val haptic = rememberHapticFeedback()
 
     Column(Modifier.fillMaxWidth().background(colors.surfaceContainer)) {
         Row(
@@ -485,7 +484,7 @@ private fun IeqGroup(state: DolbyUiState, label: String, onIeq: (Int) -> Unit) {
                     enabled = state.enabled,
                     onCheckedChange = { checked ->
                         if (checked && !selected) {
-                            view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                            haptic.tick()
                             onIeq(option.value)
                         }
                     },
@@ -730,7 +729,7 @@ private fun StrengthRow(
     onValueChange: (Int) -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val view = LocalView.current
+    val haptic = rememberHapticFeedback()
     val current = value.coerceIn(STRENGTH_MIN, STRENGTH_MAX)
     var sliderValue by remember(current) { mutableStateOf(current.toFloat()) }
     // Haptic ticks once per whole step, not on every pixel of the drag.
@@ -769,11 +768,11 @@ private fun StrengthRow(
                 val tick = it.roundToInt()
                 if (tick != lastTick) {
                     lastTick = tick
-                    view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    haptic.tick()
                 }
             },
             onValueChangeFinished = {
-                view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                haptic.click()
                 onValueChange(sliderValue.roundToInt())
             },
             valueRange = STRENGTH_MIN.toFloat()..STRENGTH_MAX.toFloat(),

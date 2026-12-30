@@ -7,7 +7,6 @@
 
 package co.aospa.dolby.ui
 
-import android.view.HapticFeedbackConstants
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -63,13 +62,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import co.aospa.dolby.R
+import co.aospa.dolby.geq.ui.rememberHapticFeedback
 import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.roundToInt
@@ -130,7 +129,7 @@ internal fun DolbyMainCard(
     outputDeviceIcon: ImageVector? = null,
     presetGains: List<Int> = emptyList(),
 ) {
-    val view = LocalView.current
+    val haptic = rememberHapticFeedback()
     val interactionSource = remember { MutableInteractionSource() }
 
     val containerColor by
@@ -235,7 +234,7 @@ internal fun DolbyMainCard(
                         indication = LocalIndication.current,
                         role = Role.Switch,
                         onValueChange = {
-                            view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                            haptic.click()
                             onEnabledChange(it)
                         },
                     )

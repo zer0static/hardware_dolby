@@ -180,7 +180,6 @@ fun AutoEqSelectionDialog(
                         ExpressiveLoadingState(
                             message = stringResource(R.string.dolby_autoeq_loading),
                             modifier = Modifier.weight(1f),
-                            wavy = true,
                         )
                     }
                     filteredList.isEmpty() -> {
