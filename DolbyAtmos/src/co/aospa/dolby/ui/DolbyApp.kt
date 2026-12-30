@@ -116,7 +116,9 @@ fun DolbyApp(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val resetMessage = stringResource(R.string.dolby_profile_reset)
-    val useRail = LocalConfiguration.current.screenWidthDp >= 840
+    // Medium and expanded windows (foldables, tablets) use a navigation rail so the
+    // remaining width can host the two-column bento layouts.
+    val useRail = LocalConfiguration.current.screenWidthDp >= 600
     val activeScrollState =
         when (tab) {
             DolbyTab.Home -> homeScroll

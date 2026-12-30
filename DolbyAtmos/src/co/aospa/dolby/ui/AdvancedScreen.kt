@@ -19,7 +19,9 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -109,16 +111,14 @@ fun AdvancedScreen(
             modifier = Modifier.padding(paddingValues).fillMaxSize(),
             contentAlignment = Alignment.TopCenter,
         ) {
-            Column(
+            BoxWithConstraints(
                 modifier =
                     Modifier.fillMaxHeight()
-                        .widthIn(max = 640.dp)
+                        .widthIn(max = 1120.dp)
                         .fillMaxWidth()
-                        .verticalScroll(scrollState)
-                        .padding(horizontal = 20.dp)
-                        .padding(bottom = 104.dp),
             ) {
-                Column(Modifier.alpha(if (state.enabled) 1f else 0.38f)) {
+                val wideLayout = maxWidth >= 640.dp
+                val toneSection: @Composable () -> Unit = {
                     SectionLabel(
                         title = stringResource(id = R.string.dolby_section_tone),
                         meta = state.profileName,
@@ -224,7 +224,8 @@ fun AdvancedScreen(
                             )
                         }
                     }
-
+                }
+                val advancedSection: @Composable () -> Unit = {
                     SectionLabel(
                         title = stringResource(id = R.string.dolby_section_advanced),
                         meta = state.profileName,
@@ -292,6 +293,29 @@ fun AdvancedScreen(
                                 enabled = state.enabled,
                                 onValueChange = onReverbAmount,
                             )
+                        }
+                    }
+                }
+                Column(
+                    modifier =
+                        Modifier.fillMaxSize()
+                            .verticalScroll(scrollState)
+                            .padding(horizontal = if (wideLayout) 28.dp else 20.dp)
+                            .padding(bottom = 104.dp),
+                ) {
+                    Column(Modifier.alpha(if (state.enabled) 1f else 0.38f)) {
+                        if (wideLayout) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                                verticalAlignment = Alignment.Top,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) { toneSection() }
+                                Column(modifier = Modifier.weight(1f)) { advancedSection() }
+                            }
+                        } else {
+                            toneSection()
+                            advancedSection()
                         }
                     }
                 }

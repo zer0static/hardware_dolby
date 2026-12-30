@@ -25,6 +25,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -170,15 +171,9 @@ fun HomeScreen(
             PullToRefreshBox(
                 isRefreshing = isRefreshing,
                 onRefresh = onRefresh,
-                modifier = Modifier.fillMaxHeight().widthIn(max = 640.dp).fillMaxWidth(),
+                modifier = Modifier.fillMaxHeight().widthIn(max = 1120.dp).fillMaxWidth(),
             ) {
-                Column(
-                    modifier =
-                        Modifier.fillMaxSize()
-                            .verticalScroll(scrollState)
-                            .padding(horizontal = 20.dp)
-                            .padding(bottom = 104.dp),
-                ) {
+                val mainCard: @Composable () -> Unit = {
                     DolbyMainCard(
                         enabled = state.dsOn,
                         onEnabledChange = onToggle,
@@ -197,46 +192,97 @@ fun HomeScreen(
                             },
                         presetGains = state.presetGains,
                     )
+                }
+                val profileSection: @Composable () -> Unit = {
+                    ProfileCarousel(
+                        currentProfile = state.profile,
+                        onProfileChange = onProfile,
+                        enabled = state.enabled,
+                    )
+                }
+                val soundSection: @Composable () -> Unit = {
+                    SectionLabel(
+                        title = stringResource(id = R.string.dolby_section_sound),
+                        meta = state.profileName,
+                    )
+                    SoundCard(
+                        state = state,
+                        onIeq = onIeq,
+                        onDialogue = onDialogue,
+                        onBass = onBass,
+                        onVolumeLeveler = onVolumeLeveler,
+                        onOpenEqualizer = onOpenEqualizer,
+                    )
+                }
+                val deviceSection: @Composable () -> Unit = {
+                    SectionLabel(
+                        title = stringResource(id = R.string.dolby_section_devices),
+                        meta = state.deviceName,
+                    )
+                    DeviceCard(
+                        state = state,
+                        onSpeakerVirtualizer = onSpeakerVirtualizer,
+                        onHeadphoneVirtualizer = onHeadphoneVirtualizer,
+                        onStereo = onStereo,
+                    )
+                }
+                val appSection: @Composable () -> Unit = {
+                    SectionLabel(
+                        title = stringResource(R.string.dolby_section_apps),
+                        meta = stringResource(R.string.app_profiles_section_meta),
+                    )
+                    AppProfileSettingsCard(onManageClick = onOpenAppProfiles)
+                }
 
-                    Column(Modifier.alpha(if (state.enabled) 1f else 0.38f)) {
-                        Spacer(Modifier.height(20.dp))
-                        ProfileCarousel(
-                            currentProfile = state.profile,
-                            onProfileChange = onProfile,
-                            enabled = state.enabled,
-                        )
+                BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                    val wideLayout = maxWidth >= 640.dp
+                    val contentModifier =
+                        Modifier.fillMaxSize()
+                            .verticalScroll(scrollState)
+                            .padding(horizontal = if (wideLayout) 28.dp else 20.dp)
+                            .padding(bottom = 104.dp)
 
-                        SectionLabel(
-                            title = stringResource(id = R.string.dolby_section_sound),
-                            meta = state.profileName,
-                        )
-                        SoundCard(
-                            state = state,
-                            onIeq = onIeq,
-                            onDialogue = onDialogue,
-                            onBass = onBass,
-                            onVolumeLeveler = onVolumeLeveler,
-                            onOpenEqualizer = onOpenEqualizer,
-                        )
-
-                        SectionLabel(
-                            title = stringResource(id = R.string.dolby_section_devices),
-                            meta = state.deviceName,
-                        )
-                        DeviceCard(
-                            state = state,
-                            onSpeakerVirtualizer = onSpeakerVirtualizer,
-                            onHeadphoneVirtualizer = onHeadphoneVirtualizer,
-                            onStereo = onStereo,
-                        )
-
-                        SectionLabel(
-                            title = stringResource(R.string.dolby_section_apps),
-                            meta = stringResource(R.string.app_profiles_section_meta),
-                        )
-                        AppProfileSettingsCard(onManageClick = onOpenAppProfiles)
-
-                        ResetButton(enabled = state.enabled, onClick = { showReset = true })
+                    if (wideLayout) {
+                        Column(
+                            modifier = contentModifier,
+                            verticalArrangement = Arrangement.spacedBy(24.dp),
+                        ) {
+                            mainCard()
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(24.dp),
+                                verticalAlignment = Alignment.Top,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Column(Modifier.alpha(if (state.enabled) 1f else 0.38f)) {
+                                        profileSection()
+                                        soundSection()
+                                    }
+                                }
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Column(Modifier.alpha(if (state.enabled) 1f else 0.38f)) {
+                                        deviceSection()
+                                        appSection()
+                                        ResetButton(
+                                            enabled = state.enabled,
+                                            onClick = { showReset = true },
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        Column(modifier = contentModifier) {
+                            mainCard()
+                            Column(Modifier.alpha(if (state.enabled) 1f else 0.38f)) {
+                                Spacer(Modifier.height(20.dp))
+                                profileSection()
+                                soundSection()
+                                deviceSection()
+                                appSection()
+                                ResetButton(enabled = state.enabled, onClick = { showReset = true })
+                            }
+                        }
                     }
                 }
             }

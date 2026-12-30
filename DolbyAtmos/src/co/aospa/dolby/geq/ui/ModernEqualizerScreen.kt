@@ -26,6 +26,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -231,7 +232,7 @@ fun ModernEqualizerScreen(
                 onBandGainChange = viewModel::setGain,
                 onBandModeChange = viewModel::setBandMode,
                 bottomPadding = bottomPadding,
-                modifier = Modifier.fillMaxHeight().widthIn(max = 640.dp).fillMaxWidth(),
+                modifier = Modifier.fillMaxHeight().widthIn(max = 1120.dp).fillMaxWidth(),
             )
 
             if (enabled) {
@@ -572,106 +573,149 @@ private fun ModernEqualizerContent(
             }
         }
 
-    Column(
-        modifier =
-            modifier.fillMaxSize().verticalScroll(scrollState).padding(
-                start = 20.dp,
-                top = 8.dp,
-                end = 20.dp,
-                bottom = bottomPadding,
-            ).alpha(if (enabled) 1f else 0.38f),
-        verticalArrangement = Arrangement.spacedBy(18.dp),
-    ) {
-        PresetSearchAndFilters(
-            query = searchQuery,
-            onQueryChange = { searchQuery = it },
-            selectedFilter = presetFilter,
-            onFilterChange = { presetFilter = it },
-        )
-
-        if (filteredPresets.isEmpty()) {
-            ExpressiveEmptyState(
-                icon = Icons.Rounded.SearchOff,
-                title = stringResource(R.string.preset_search_no_results),
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val wideLayout = maxWidth >= 640.dp
+        val presetSection: @Composable () -> Unit = {
+            PresetSearchAndFilters(
+                query = searchQuery,
+                onQueryChange = { searchQuery = it },
+                selectedFilter = presetFilter,
+                onFilterChange = { presetFilter = it },
             )
-        } else {
-            PresetHeroCard(
-                presets = filteredPresets,
-                currentPreset = preset,
-                customPresetCount = presets.count { it.isUserDefined },
-                enabled = enabled,
-                isActive = isActive,
-                onPresetSelected = onPresetSelected,
-            )
-        }
 
-        AnimatedVisibility(
-            visible = !isBandModeCompatible && !isFlatPreset,
-            enter =
-                fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
-                    expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
-            exit =
-                fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
-                    shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec()),
-        ) {
-            BandModeMismatchCard(
-                presetMode = preset.bandMode,
-                currentMode = bandMode,
-                enabled = enabled,
-                onSwitch = { onBandModeChange(preset.bandMode) },
-            )
-        }
+            if (filteredPresets.isEmpty()) {
+                ExpressiveEmptyState(
+                    icon = Icons.Rounded.SearchOff,
+                    title = stringResource(R.string.preset_search_no_results),
+                )
+            } else {
+                PresetHeroCard(
+                    presets = filteredPresets,
+                    currentPreset = preset,
+                    customPresetCount = presets.count { it.isUserDefined },
+                    enabled = enabled,
+                    isActive = isActive,
+                    onPresetSelected = onPresetSelected,
+                )
+            }
 
-        EqualizerViewModeSwitcher(
-            viewMode = viewMode,
-            onViewModeChange = onViewModeChange,
-            enabled = enabled,
-        )
-
-        val viewTransitionSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-        AnimatedContent(
-            targetState = viewMode,
-            transitionSpec = {
-                fadeIn(animationSpec = viewTransitionSpec) togetherWith
-                    fadeOut(animationSpec = viewTransitionSpec)
-            },
-            label = "equalizer_view_transition",
-        ) { mode ->
-            when (mode) {
-                EqualizerViewMode.CURVE ->
-                    CurveViewContent(
-                        bandGains = bandGains,
-                        onBandGainChange = onBandGainChange,
-                        canEdit = canEdit,
-                        isActive = isActive,
-                    )
-                EqualizerViewMode.SLIDERS ->
-                    SlidersViewContent(
-                        bandGains = bandGains,
-                        onBandGainChange = onBandGainChange,
-                        canEdit = canEdit,
-                    )
+            AnimatedVisibility(
+                visible = !isBandModeCompatible && !isFlatPreset,
+                enter =
+                    fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()) +
+                        expandVertically(MaterialTheme.motionScheme.defaultSpatialSpec()),
+                exit =
+                    fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()) +
+                        shrinkVertically(MaterialTheme.motionScheme.fastSpatialSpec()),
+            ) {
+                BandModeMismatchCard(
+                    presetMode = preset.bandMode,
+                    currentMode = bandMode,
+                    enabled = enabled,
+                    onSwitch = { onBandModeChange(preset.bandMode) },
+                )
             }
         }
+        val viewSection: @Composable () -> Unit = {
+            EqualizerViewModeSwitcher(
+                viewMode = viewMode,
+                onViewModeChange = onViewModeChange,
+                enabled = enabled,
+            )
 
-        BandModeSelector(currentMode = bandMode, onModeChange = onBandModeChange, enabled = enabled)
-
-        if (canEdit && bandGains.isNotEmpty()) {
-            BandDockToolbar(
-                band = bandGains[bandIndex],
-                bandIndex = bandIndex,
-                bandCount = bandGains.size,
-                onBandSelected = { selectedBandIndex = it },
-                onGainChange = { newGain -> onBandGainChange(bandIndex, newGain) },
+            val viewTransitionSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+            AnimatedContent(
+                targetState = viewMode,
+                transitionSpec = {
+                    fadeIn(animationSpec = viewTransitionSpec) togetherWith
+                        fadeOut(animationSpec = viewTransitionSpec)
+                },
+                label = "equalizer_view_transition",
+            ) { mode ->
+                when (mode) {
+                    EqualizerViewMode.CURVE ->
+                        CurveViewContent(
+                            bandGains = bandGains,
+                            onBandGainChange = onBandGainChange,
+                            canEdit = canEdit,
+                            isActive = isActive,
+                        )
+                    EqualizerViewMode.SLIDERS ->
+                        SlidersViewContent(
+                            bandGains = bandGains,
+                            onBandGainChange = onBandGainChange,
+                            canEdit = canEdit,
+                        )
+                }
+            }
+        }
+        val bandModeSection: @Composable () -> Unit = {
+            BandModeSelector(
+                currentMode = bandMode,
+                onModeChange = onBandModeChange,
+                enabled = enabled,
+            )
+        }
+        val dockSection: @Composable () -> Unit = {
+            if (canEdit && bandGains.isNotEmpty()) {
+                BandDockToolbar(
+                    band = bandGains[bandIndex],
+                    bandIndex = bandIndex,
+                    bandCount = bandGains.size,
+                    onBandSelected = { selectedBandIndex = it },
+                    onGainChange = { newGain -> onBandGainChange(bandIndex, newGain) },
+                )
+            }
+        }
+        val tunerSection: @Composable () -> Unit = {
+            BandTunerCard(
+                bandGains = bandGains,
+                selectedIndex = bandIndex,
+                onGainChange = onBandGainChange,
+                enabled = canEdit,
             )
         }
 
-        BandTunerCard(
-            bandGains = bandGains,
-            selectedIndex = bandIndex,
-            onGainChange = onBandGainChange,
-            enabled = canEdit,
-        )
+        Column(
+            modifier =
+                Modifier.fillMaxSize().verticalScroll(scrollState).padding(
+                    start = if (wideLayout) 28.dp else 20.dp,
+                    top = 8.dp,
+                    end = if (wideLayout) 28.dp else 20.dp,
+                    bottom = bottomPadding,
+                ).alpha(if (enabled) 1f else 0.38f),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+        ) {
+            if (wideLayout) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(24.dp),
+                    verticalAlignment = Alignment.Top,
+                ) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(18.dp),
+                    ) {
+                        presetSection()
+                        bandModeSection()
+                    }
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(18.dp),
+                    ) {
+                        viewSection()
+                        dockSection()
+                        tunerSection()
+                    }
+                }
+            } else {
+                presetSection()
+                viewSection()
+                bandModeSection()
+                dockSection()
+                tunerSection()
+            }
+        }
     }
 }
 
