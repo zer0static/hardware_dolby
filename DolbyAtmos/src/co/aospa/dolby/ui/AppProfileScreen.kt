@@ -46,6 +46,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -100,7 +101,7 @@ fun AppProfileScreen(
                 title = stringResource(R.string.app_profiles_title),
                 scrollBehavior = scrollBehavior,
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = onBack, shapes = IconButtonDefaults.shapes()) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
                             contentDescription = stringResource(R.string.app_profiles_back),
@@ -111,7 +112,10 @@ fun AppProfileScreen(
                     val state = uiState
                     if (state is AppProfileUiState.Success && state.appsWithProfiles.isNotEmpty()) {
                         DolbyTooltip(text = stringResource(R.string.app_profiles_clear_all)) {
-                            IconButton(onClick = { showClearAllDialog = true }) {
+                            IconButton(
+                                onClick = { showClearAllDialog = true },
+                                shapes = IconButtonDefaults.shapes(),
+                            ) {
                                 Icon(
                                     imageVector = Icons.Rounded.ClearAll,
                                     contentDescription =
@@ -121,7 +125,10 @@ fun AppProfileScreen(
                         }
                     }
                     DolbyTooltip(text = stringResource(R.string.app_profiles_refresh)) {
-                        IconButton(onClick = viewModel::loadApps) {
+                        IconButton(
+                            onClick = viewModel::loadApps,
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
                             Icon(
                                 imageVector = Icons.Rounded.Refresh,
                                 contentDescription =
@@ -245,7 +252,10 @@ fun AppProfileScreen(
                                         singleLine = true,
                                     )
                                     if (searchQuery.isNotEmpty()) {
-                                        IconButton(onClick = { searchQuery = "" }) {
+                                        IconButton(
+                                            onClick = { searchQuery = "" },
+                                            shapes = IconButtonDefaults.shapes(),
+                                        ) {
                                             Icon(
                                                 imageVector = Icons.Rounded.Clear,
                                                 contentDescription =

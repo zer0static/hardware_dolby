@@ -34,7 +34,8 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -333,7 +334,11 @@ private fun AdvancedActions(onReset: () -> Unit, enabled: Boolean) {
 
     Box {
         DolbyTooltip(text = stringResource(id = R.string.dolby_more_options)) {
-            IconButton(onClick = { menuExpanded = true }) {
+            IconToggleButton(
+                checked = menuExpanded,
+                onCheckedChange = { menuExpanded = it },
+                shapes = IconButtonDefaults.toggleableShapes(),
+            ) {
                 Icon(
                     imageVector = Icons.Default.MoreVert,
                     contentDescription = stringResource(id = R.string.dolby_more_options),
